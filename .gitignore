@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+data/gtfs/*.zip
+data/gtfs/*.txt
+data/stats/*.xlsx
+.streamlit/secrets.toml
