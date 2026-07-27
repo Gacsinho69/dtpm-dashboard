@@ -2,20 +2,885 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Programa de recuperación de flota — Metropol</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Programa de recuperación de flota — Metropol · Día 10</title>
   <style>
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #edf2f8; }
-    iframe { display: block; width: 100%; height: 100%; border: 0; background: #edf2f8; }
+    :root{
+      --ink:#10213b;--muted:#596b82;--line:#d6e0ec;--line-soft:#e9eff6;
+      --paper:#fff;--canvas:#edf3f8;--navy:#0d1f3b;--blue:#0047b8;
+      --cyan:#009fd6;--amber:#d97706;--radius:16px;--label:260px;--shadow:0 14px 38px rgba(13,31,59,.09);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;background:var(--canvas);color:var(--ink);
+      font:14px/1.5 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      -webkit-font-smoothing:antialiased;
+    }
+    button,input,select{font:inherit}
+    button{color:inherit}
+    .shell{max-width:1760px;margin:auto;padding:0 24px 48px}
+    .topbar{
+      min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:24px;
+      border-bottom:1px solid rgba(223,230,239,.75)
+    }
+    .brand{display:flex;align-items:center}
+    .brand-logo{display:block;width:auto;height:24px}
+    .top-meta{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px}
+    .save-state{display:flex;align-items:center;gap:7px}
+    .save-state::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px #dcfce7}
+    .hero{padding:24px 0 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end}
+    .eyebrow{display:flex;align-items:center;gap:8px;color:var(--blue);font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:11px;margin-bottom:10px}
+    .eyebrow::before{content:"";width:24px;height:2px;background:var(--blue)}
+    h1{font-size:clamp(29px,3.4vw,44px);line-height:1.04;letter-spacing:-.045em;margin:0;max-width:960px}
+    .subtitle{color:var(--muted);font-size:14px;max-width:980px;margin:10px 0 0}
+    .date-card{background:var(--navy);color:#fff;padding:14px 18px;border-radius:14px;min-width:198px;box-shadow:var(--shadow)}
+    .date-card small{display:block;color:#b9c5d8;text-transform:uppercase;letter-spacing:.1em;font-size:9px;font-weight:800}
+    .date-card strong{display:block;font-size:17px;margin-top:3px}
+    .date-card span{display:block;color:#dce5f3;font-size:11px;margin-top:4px}
+    .kpis{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+    .kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:13px 15px 12px;min-height:72px;position:relative;overflow:hidden}
+    .kpi::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:var(--blue)}
+    .kpi:nth-child(2)::before{background:#075ccb}.kpi:nth-child(3)::before{background:#b34708}
+    .kpi:nth-child(4)::before{background:#047857}
+    .kpi::after{content:"";position:absolute;inset:auto -13px -24px auto;width:65px;height:65px;border-radius:50%;background:#f0f3f7}
+    .kpi span{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+    .kpi b{display:block;font-size:22px;letter-spacing:-.03em;margin-top:3px;position:relative;z-index:1}
+    .kpi em{font-style:normal;color:var(--muted);font-size:10px;position:relative;z-index:1}
+    .workspace{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+    .tabs{display:flex;gap:4px;padding:8px;background:#f8fafc;border-bottom:1px solid var(--line);overflow:auto}
+    .tab{
+      border:0;background:transparent;border-radius:10px;padding:10px 14px;font-weight:750;font-size:12px;
+      cursor:pointer;white-space:nowrap;color:var(--muted)
+    }
+    .tab:hover{background:#eef2f7;color:var(--ink)}
+    .tab.active{background:linear-gradient(135deg,var(--navy),#17457c);color:#fff;box-shadow:0 5px 13px rgba(18,35,63,.2)}
+    .panel{display:none}
+    .panel.active{display:block}
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:22px;padding:18px 20px 14px}
+    .section-head h2{font-size:21px;letter-spacing:-.02em;margin:0}
+    .section-head p{color:var(--muted);font-size:12px;margin:5px 0 0;max-width:760px}
+    .badge{background:#edf2f8;color:#244b76;border:1px solid #c9d5e3;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+    .toolbar{
+      min-height:54px;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line);
+      display:flex;align-items:center;gap:7px;padding:9px 14px;flex-wrap:wrap;background:#fbfcfe
+    }
+    .client-strip{
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 16px;
+      border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line);background:#f7fafe
+    }
+    .client-fact{display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #d5e1ee;border-radius:11px;background:#fff;padding:10px 12px}
+    .client-fact span{color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+    .client-fact strong{color:var(--ink);font-size:12px;white-space:nowrap}
+    .client-fact:nth-child(1){border-left:4px solid var(--blue)}.client-fact:nth-child(2){border-left:4px solid #db5e16}.client-fact:nth-child(3){border-left:4px solid #0369a1}.client-fact:nth-child(4){border-left:4px solid #047857}
+    .overview-note{display:flex;justify-content:space-between;gap:16px;padding:8px 18px;border-bottom:1px solid var(--line);background:#fff;color:#66758a;font-size:10px}
+    .overview-note strong{color:#294b72}
+    .tool{
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 11px;
+      border:1px solid var(--line);background:#fff;border-radius:9px;font-size:11.5px;font-weight:680;cursor:pointer
+    }
+    .tool:hover{border-color:#b8c6da;background:#f8fafc}
+    .tool:focus-visible,.tab:focus-visible,.lane-button:focus-visible,.search:focus-visible,select:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+    .tool.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+    .tool.danger{color:#b42318}
+    .tool:disabled{opacity:.4;cursor:not-allowed}
+    .tool.date-tool{padding-inline:13px;gap:8px;border-color:#b9c8da;background:#f4f7fb;color:#244b76}
+    .tool.date-tool strong{font-size:10px;color:#60738b;font-weight:750}
+    .sep{height:24px;width:1px;background:var(--line);margin:0 2px}
+    .toolbar-spacer{flex:1}
+    .search{min-height:34px;width:230px;border:1px solid var(--line);border-radius:9px;padding:7px 11px;background:#fff;color:var(--ink)}
+    .search::placeholder{color:#94a3b8}
+    .select{min-height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;padding:7px 28px 7px 9px;color:var(--muted);font-size:11.5px}
+    .board-scroll{overflow:auto;max-height:min(72vh,760px);overscroll-behavior:contain;background:#fff;scrollbar-color:#b9c5d5 #eef2f7;scrollbar-gutter:stable}
+    .board-inner{min-width:1080px;width:100%}
+    .timeline-head{display:flex;border-bottom:1px solid var(--line);background:#f4f7fb;position:sticky;top:0;z-index:20}
+    .timeline-label{
+      width:var(--label);min-width:var(--label);padding:14px 16px;border-right:1px solid var(--line);
+      position:sticky;left:0;z-index:23;background:var(--navy);color:#dce7f5;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase
+    }
+    .timeline-grid{flex:1;position:relative}
+    .weeks,.days{display:flex}
+    .week{border-right:1px solid #cbd9e8;text-align:center;padding:7px 2px;color:#23476f;background:#edf4fc;font-size:10px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+    .days{border-top:1px solid var(--line)}
+    .day{flex:1;text-align:center;border-right:1px solid #e8edf4;padding:6px 0;color:#718096;font-size:10px}
+    .day.today{background:#fff4cf;color:#92400e;font-weight:800}
+    .phase-band{display:flex;height:22px;border-top:1px solid #d9e3ee}
+    .phase-block{display:flex;align-items:center;justify-content:center;border-right:1px solid rgba(77,99,126,.12);font-size:8px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+    .phase-block.prep{background:#e8f1ff;color:#174f99}.phase-block.exec{background:#fff0e7;color:#93440c}.phase-block.close{background:#e7f6ef;color:#176146}
+    .convergence-band{height:22px;position:relative;border-top:1px solid #b9d4f1;background:#edf6ff}
+    .convergence-label{position:absolute;top:3px;background:linear-gradient(135deg,#0047b8,#0078cc);color:#fff;font-size:9px;font-weight:850;letter-spacing:.05em;padding:2px 8px;border-radius:999px;white-space:nowrap;z-index:5;box-shadow:0 2px 7px rgba(0,71,184,.2)}
+    .lane{border-bottom:1px solid var(--line-soft)}
+    .lane:last-child{border-bottom:0}
+    .lane-head{display:flex;align-items:center;min-height:64px;background:#fff}
+    .lane-head:hover{background:#fbfdff}
+    .lane-button{
+      width:var(--label);min-width:var(--label);min-height:64px;border:0;border-right:1px solid var(--line);background:inherit;
+      padding:11px 14px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;position:sticky;left:0;z-index:12
+    }
+    .lane-button.static{cursor:default}
+    .lane-button.indent{padding-left:39px}
+    .lane-dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+    .lane-copy{min-width:0}
+    .lane-copy strong{display:block;font-size:11.5px;line-height:1.25;letter-spacing:.005em}
+    .lane-copy small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+    .chev{margin-left:auto;color:#94a3b8;font-size:11px;transition:transform .18s}
+    .chev.open{transform:rotate(90deg)}
+    .track{height:64px;flex:1;position:relative;user-select:none;background:linear-gradient(90deg,rgba(37,99,235,.035) 0 40%,rgba(249,115,22,.035) 40% 84%,rgba(5,150,105,.05) 84% 100%)}
+    .grid-lines{
+      position:absolute;inset:0;pointer-events:none;
+      background:repeating-linear-gradient(to right,transparent 0,transparent calc(var(--day-width) - 1px),#e5ecf4 calc(var(--day-width) - 1px),#e5ecf4 var(--day-width))
+    }
+    .row{display:flex;align-items:center;background:#fcfdff}
+    .row-label{
+      width:var(--label);min-width:var(--label);padding:6px 14px 6px 38px;border-right:1px solid var(--line);
+      font-size:11px;color:#43516a;position:sticky;left:0;z-index:11;background:#fcfdff
+    }
+    .row-track{height:36px;flex:1;position:relative;background:linear-gradient(90deg,rgba(37,99,235,.035) 0 40%,rgba(249,115,22,.035) 40% 84%,rgba(5,150,105,.05) 84% 100%)}
+    .bar{
+      position:absolute;top:50%;transform:translateY(-50%);height:22px;border-radius:7px;cursor:grab;
+      display:flex;align-items:center;justify-content:center;padding:0 6px;color:#fff;font-size:9.5px;font-weight:800;white-space:nowrap;overflow:hidden;
+      border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 10px rgba(16,33,59,.18);touch-action:none
+    }
+    .bar:active{cursor:grabbing}
+    .bar.summary{top:68%;height:30px;border-radius:9px;font-size:10px;cursor:grab;justify-content:center;letter-spacing:.02em;z-index:5}
+    .bar.segment{height:16px;border-radius:5px;padding:0 3px;box-shadow:0 2px 5px rgba(16,33,59,.13);justify-content:center;font-size:8px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.28)}
+    .segment-data,.summary-data,.activity-data{pointer-events:none;overflow:hidden;text-overflow:ellipsis}
+    .activity-data{font-size:8.5px;line-height:1;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+    .handle{position:absolute;top:0;bottom:0;width:9px;cursor:ew-resize;opacity:0;transition:opacity .15s}
+    .bar:hover .handle{opacity:.8}
+    .handle.left{left:0}.handle.right{right:0}
+    .outside{position:absolute;left:calc(100% + 7px);top:50%;transform:translateY(-50%);color:#43516a;font-size:9.5px;font-weight:700;white-space:nowrap}
+    .outside.flip{left:auto;right:calc(100% + 7px)}
+    .conditional{outline:1.5px dashed rgba(255,255,255,.95);outline-offset:-3px}
+    .condition-tag{font-size:8px;font-weight:900;letter-spacing:.08em;background:#fff;color:var(--ink);padding:1px 6px;border-radius:999px}
+    .milestone{position:absolute;top:68%;width:14px;height:14px;transform:translate(-50%,-50%) rotate(45deg);background:var(--navy);border:2px solid #fff;box-shadow:0 0 0 1px var(--navy);cursor:grab;z-index:7;touch-action:none}
+    .milestone-label{position:absolute;top:4px;transform:translateX(12px);background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 8px;color:var(--ink);font-size:8.5px;font-weight:800;white-space:nowrap;z-index:8;box-shadow:0 3px 8px rgba(20,33,61,.1);pointer-events:none}
+    .milestone-label.flip{transform:translateX(calc(-100% - 12px))}
+    .today-line{position:absolute;inset:0 auto 0 0;width:2px;background:#ef4444;z-index:4;pointer-events:none}
+    .convergence-line{position:absolute;inset:0 auto 0 0;border-left:2px dashed #0078cc;z-index:3;pointer-events:none}
+    .note{margin:10px 14px 7px 38px;padding:10px 12px;border:1px solid #fde68a;border-radius:10px;background:#fffbeb;color:#78350f;font-size:10.5px}
+    .note strong{display:block;text-transform:uppercase;letter-spacing:.1em;font-size:8.5px;margin-bottom:3px}
+    .legend{display:flex;gap:15px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line-soft);font-size:10.5px;color:#52627a}
+    .legend span{display:flex;align-items:center;gap:6px}
+    .legend i{width:18px;height:8px;border-radius:3px;display:inline-block}
+    .legend em{font-style:normal;color:#8a96a8}
+    .brand-pill{display:inline-flex;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:800;margin-top:2px}
+    .mercedes{background:#dbeafe;color:#1d4ed8}.scania{background:#ede9fe;color:#6d28d9}
+    .quick-scope{margin-left:5px;color:#52627a;font-size:9.5px;font-weight:700}
+    .density-compact .lane-head,.density-compact .lane-button,.density-compact .track{min-height:42px;height:42px}
+    .density-compact .row-track{height:27px}.density-compact .row-label{padding-top:4px;padding-bottom:4px}
+    .empty{padding:42px 24px;text-align:center;color:var(--muted)}
+    .detail{padding:0 24px 26px}
+    .insight{
+      display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:#fff9e9;border:1px solid #fde68a;
+      border-radius:13px;padding:16px;margin-bottom:18px;color:#713f12
+    }
+    .insight-icon{width:34px;height:34px;border-radius:10px;background:#a95f17;color:#fff;display:grid;place-items:center;font-weight:900}
+    .insight strong{display:block;margin-bottom:3px}.insight p{margin:0;font-size:12px}
+    .cards{display:grid;grid-template-columns:1fr 1.25fr;gap:16px}
+    .cards.single{grid-template-columns:1fr}
+    .card{border:1px solid var(--line);border-radius:14px;padding:18px;background:#fff}
+    .card h3{font-size:14px;margin:0 0 13px}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:11.5px}
+    th{text-align:left;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.08em;padding:0 8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+    td{padding:8px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+    tr:last-child td{border-bottom:0}.center{text-align:center}
+    .load{display:flex;align-items:center;gap:8px;white-space:nowrap}
+    .load-track{width:64px;height:6px;border-radius:999px;background:#e8edf4;overflow:hidden}.load-track i{display:block;height:100%;background:#365e83;border-radius:inherit}
+    .explanation{margin-top:24px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+    .explanation-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;padding:28px 28px 22px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#17233b,#243b5d);color:#fff}
+    .explanation-head .eyebrow{color:#b8cbe4;margin-bottom:8px}.explanation-head .eyebrow::before{background:#b8cbe4}
+    .explanation-head h2{font-size:26px;letter-spacing:-.03em;margin:0}
+    .explanation-head p{max-width:850px;color:#d5dfec;margin:9px 0 0;font-size:13px}
+    .explanation-date{border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 13px;text-align:right;color:#d5dfec;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+    .explanation-date b{display:block;color:#fff;font-size:14px;letter-spacing:0;text-transform:none;margin-top:2px}
+    .explanation-body{padding:26px 28px 28px}
+    .explanation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .explanation-card{border:1px solid var(--line);border-radius:13px;padding:17px;background:#fbfcfd}
+    .explanation-card .num{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:7px;background:#e8eef5;color:#244b76;font-size:10px;font-weight:900;margin-bottom:10px}
+    .explanation-card h3{font-size:13px;margin:0 0 6px}.explanation-card p{color:#52627a;font-size:11.5px;margin:0}
+    .assumptions{margin-top:16px;border-left:4px solid #a95f17;background:#fff9ec;padding:16px 18px;color:#713f12}
+    .assumptions h3{font-size:12.5px;margin:0 0 7px}.assumptions p{font-size:11.5px;margin:0}
+    .assumptions ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 24px;margin:11px 0 0;padding-left:18px;font-size:11px}
+    .source-note{margin:15px 0 0;color:#8190a5;font-size:10px}
+    .foot{display:flex;justify-content:space-between;gap:20px;color:#8190a5;font-size:10.5px;padding:22px 2px 0}
+    .mobile-tip{display:none;background:#eff6ff;color:#1e40af;border-bottom:1px solid #bfdbfe;padding:8px 14px;font-size:10.5px}
+    .toast{position:fixed;right:24px;bottom:24px;background:var(--navy);color:#fff;border-radius:11px;padding:11px 14px;font-size:11.5px;box-shadow:0 14px 30px rgba(18,35,63,.25);opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s;z-index:100}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .date-dialog{width:min(520px,calc(100vw - 28px));border:0;border-radius:18px;padding:0;color:var(--ink);box-shadow:0 28px 80px rgba(16,29,50,.28)}
+    .date-dialog::backdrop{background:rgba(15,25,43,.58);backdrop-filter:blur(3px)}
+    .date-modal{margin:0;background:#fff}
+    .date-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:22px 24px 18px;border-bottom:1px solid var(--line)}
+    .date-modal-head h2{font-size:19px;letter-spacing:-.02em;margin:0}
+    .date-modal-head p{color:var(--muted);font-size:11.5px;margin:5px 0 0;max-width:390px}
+    .dialog-close{border:0;background:#eef2f6;color:#52627a;width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:18px;line-height:1}
+    .date-modal-body{padding:20px 24px}
+    .date-field{display:grid;gap:7px}
+    .date-field span{font-size:10px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:#52627a}
+    .date-field input{width:100%;height:42px;border:1px solid #cbd5e1;border-radius:10px;padding:8px 11px;color:var(--ink);background:#fff}
+    .date-field input:focus{outline:3px solid #bfdbfe;border-color:#6b91bd}
+    .date-preview{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+    .preview-item{border:1px solid var(--line);border-radius:11px;background:#f8fafc;padding:11px 12px}
+    .preview-item span{display:block;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+    .preview-item strong{display:block;font-size:13px;margin-top:3px}
+    .date-modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:15px 24px;border-top:1px solid var(--line);background:#f8fafc}
+    .footer-brand{display:flex;align-items:center;gap:13px}
+    .footer-logo{width:auto;height:16px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}.cards{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.date-card{display:none}}
+    @media(max-width:760px){
+      .shell{padding:0 12px 34px}.topbar{min-height:56px}.top-meta>span:first-child{display:none}
+      .hero{padding:28px 2px 21px}.subtitle{font-size:13px}.kpis{grid-template-columns:repeat(2,1fr);gap:8px}
+      .kpi{min-height:76px;padding:12px}.kpi b{font-size:21px}.section-head{padding:18px 14px 14px}
+      .section-head .badge{display:none}.toolbar{padding:8px}.toolbar-spacer{display:none}.search{width:100%;order:-1}
+      .client-strip{grid-template-columns:1fr 1fr;padding:10px 12px}.overview-note{display:block}.overview-note span{display:block;margin-top:2px}
+      .mobile-tip{display:block}.detail{padding:0 14px 18px}.insight{grid-template-columns:1fr}.insight-icon{display:none}
+      .foot{flex-direction:column}.top-meta{font-size:10px}.sep{display:none}.brand-logo{width:128px}
+      .tool.date-tool{flex:1;min-width:190px}.date-preview{grid-template-columns:1fr}
+      .explanation-head{grid-template-columns:1fr;padding:22px 18px}.explanation-date{text-align:left}.explanation-body{padding:18px}
+      .explanation-grid{grid-template-columns:1fr}.assumptions ul{grid-template-columns:1fr}
+    }
+    @media print{
+      body{background:#fff}.shell{max-width:none;padding:0}.tabs,.toolbar,.mobile-tip,.toast,.date-dialog{display:none!important}
+      .hero{padding:16px 0}.workspace{box-shadow:none;border:0}.panel{display:block!important;break-before:page}
+      .board-scroll{overflow:visible;max-height:none}.board-inner{min-width:1080px;transform:scale(.82);transform-origin:top left;width:122%}
+      .foot{display:none}.explanation{box-shadow:none;break-before:page}
+    }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://baufer-metropol-flota.jigac937593.chatgpt.site/gantt-v7-day10?v=e132d52"
-    title="Programa de recuperación de flota Metropol"
-    loading="eager"
-    referrerpolicy="no-referrer">
-  </iframe>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+    <defs>
+      <symbol id="baufer-logo" viewBox="0 0 1387 214">
+        <path d="M 504.00 154.00 L 509.00 167.00 L 517.00 175.00 L 528.00 181.00 L 540.00 184.00 L 658.00 185.00 L 681.00 180.00 L 697.00 172.00 L 715.00 156.00 L 725.00 140.00 L 753.00 75.00 L 760.00 67.00 L 766.00 64.00 L 1304.00 64.00 L 1310.00 70.00 L 1310.00 77.00 L 1304.00 85.00 L 1297.00 88.00 L 1163.00 88.00 L 1163.00 90.00 L 1259.00 185.00 L 1324.00 185.00 L 1324.00 183.00 L 1266.00 133.00 L 1261.00 128.00 L 1261.00 124.00 L 1262.00 123.00 L 1307.00 122.00 L 1320.00 118.00 L 1332.00 111.00 L 1343.00 101.00 L 1353.00 85.00 L 1358.00 69.00 L 1358.00 58.00 L 1354.00 46.00 L 1345.00 36.00 L 1338.00 32.00 L 1325.00 28.00 L 751.00 28.00 L 733.00 35.00 L 723.00 44.00 L 715.00 58.00 L 685.00 128.00 L 674.00 140.00 L 668.00 144.00 L 658.00 148.00 L 650.00 149.00 L 569.00 149.00 L 558.00 146.00 L 552.00 139.00 L 551.00 131.00 L 578.00 73.00 L 597.00 28.00 L 551.00 28.00 L 507.00 128.00 L 504.00 139.00 Z M 28.00 185.00 L 199.00 185.00 L 215.00 182.00 L 235.00 173.00 L 259.00 153.00 L 267.00 144.00 L 274.00 133.00 L 276.00 127.00 L 276.00 120.00 L 274.00 115.00 L 269.00 109.00 L 269.00 105.00 L 279.00 99.00 L 289.00 89.00 L 297.00 75.00 L 299.00 68.00 L 299.00 54.00 L 295.00 45.00 L 288.00 37.00 L 282.00 33.00 L 266.00 28.00 L 94.00 28.00 L 80.00 60.00 L 80.00 64.00 L 243.00 64.00 L 249.00 69.00 L 249.00 76.00 L 241.00 86.00 L 235.00 88.00 L 69.00 88.00 L 33.00 170.00 Z M 478.00 28.00 L 427.00 28.00 L 417.00 30.00 L 400.00 37.00 L 386.00 47.00 L 270.00 159.00 L 251.00 175.00 L 240.00 182.00 L 236.00 183.00 L 236.00 185.00 L 302.00 185.00 L 421.00 69.00 L 427.00 65.00 L 434.00 65.00 L 439.00 71.00 L 446.00 145.00 L 445.00 146.00 L 385.00 146.00 L 348.00 183.00 L 348.00 185.00 L 514.00 185.00 L 514.00 183.00 L 508.00 180.00 L 498.00 170.00 L 492.00 155.00 Z M 888.00 182.00 L 888.00 185.00 L 1222.00 185.00 L 1221.00 181.00 L 1191.00 149.00 L 952.00 149.00 L 951.00 148.00 L 951.00 143.00 L 957.00 130.00 L 961.00 126.00 L 967.00 123.00 L 1071.00 123.00 L 1076.00 122.00 L 1084.00 118.00 L 1093.00 110.00 L 1105.00 94.00 L 1107.00 88.00 L 950.00 88.00 L 941.00 91.00 L 933.00 96.00 L 926.00 103.00 L 918.00 115.00 Z M 720.00 185.00 L 766.00 185.00 L 785.00 142.00 L 790.00 134.00 L 799.00 126.00 L 808.00 123.00 L 887.00 122.00 L 897.00 117.00 L 909.00 105.00 L 920.00 90.00 L 920.00 88.00 L 780.00 88.00 L 776.00 89.00 L 764.00 96.00 L 756.00 105.00 L 749.00 118.00 Z M 92.00 148.00 L 92.00 143.00 L 96.00 136.00 L 98.00 129.00 L 102.00 123.00 L 224.00 123.00 L 230.00 128.00 L 230.00 134.00 L 228.00 138.00 L 219.00 146.00 L 214.00 148.00 L 210.00 148.00 L 209.00 149.00 L 93.00 149.00 Z" fill="#003A9B" fill-rule="evenodd" clip-rule="evenodd"/>
+      </symbol>
+    </defs>
+  </svg>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 1387 214" role="img" aria-label="BAUFER"><use href="#baufer-logo"></use></svg>
+      </div>
+      <div class="top-meta">
+        <span>Presentación para cliente · versión 7.0</span>
+        <span class="save-state" id="save-state">Cronograma vigente</span>
+      </div>
+    </header>
+
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <div class="eyebrow">Operación Metropol</div>
+        <h1 id="title">Programa de recuperación de flota</h1>
+        <p class="subtitle">Recuperación de 16 unidades: diez intervenciones mayores de motor y seis Scania de reparación menor gestionadas como quick wins, íntegramente en dependencias de Metropol.</p>
+      </div>
+      <aside class="date-card" aria-label="Ventana del programa">
+        <small>Ventana del programa</small>
+        <strong id="program-range">3 ago – 4 sep</strong>
+        <span id="program-year">25 días hábiles · 2026</span>
+      </aside>
+    </section>
+
+    <section class="kpis" aria-label="Indicadores principales">
+      <article class="kpi"><span>Unidades</span><b>16</b><em>10 mayores · 6 quick wins</em></article>
+      <article class="kpi"><span>Recepción de motores</span><b id="kpi-arrival">14 ago</b><em>día 10 · en bodega</em></article>
+      <article class="kpi"><span>Traspasos</span><b>D11–D15</b><em>cinco lotes escalonados</em></article>
+      <article class="kpi"><span>Cierre del programa</span><b id="kpi-end">4 sep</b><em>entregas D16–D25</em></article>
+    </section>
+
+    <main class="workspace">
+      <nav class="tabs" aria-label="Vistas del programa">
+        <button class="tab active" data-panel="fronts" aria-selected="true">Frentes de trabajo</button>
+        <button class="tab" data-panel="units" aria-selected="false">Programación por unidad</button>
+        <button class="tab" data-panel="detail" aria-selected="false">Hitos de control</button>
+      </nav>
+
+      <section class="panel active" id="fronts" aria-labelledby="fronts-title">
+        <div class="section-head">
+          <div><h2 id="fronts-title">Frentes de trabajo</h2><p>La recepción de los diez motores se programa para el día 10. Desde el día 11, los traspasos liberan cinco lotes de forma escalonada y distribuyen montajes y entregas a lo largo del resto del mes.</p></div>
+          <span class="badge">8 carriles · 37 actividades</span>
+        </div>
+        <div class="client-strip" aria-label="Hitos principales del programa">
+          <div class="client-fact"><span>Recepción en bodega</span><strong>Día 10</strong></div>
+          <div class="client-fact"><span>Traspasos por lotes</span><strong>Días 11–15</strong></div>
+          <div class="client-fact"><span>Montaje escalonado</span><strong>Días 13–22</strong></div>
+          <div class="client-fact"><span>Entregas · 2 unidades</span><strong>D16 · 18 · 21 · 23 · 25</strong></div>
+        </div>
+        <div class="overview-note"><strong>Vista ejecutiva por frente</strong><span>Selecciona un frente para desplegar sus actividades; se mantiene uno abierto a la vez.</span></div>
+        <div class="mobile-tip">Desliza horizontalmente para recorrer el calendario.</div>
+        <div class="board-scroll"><div class="board-inner" id="front-gantt"></div></div>
+      </section>
+
+      <section class="panel" id="units" aria-labelledby="units-title">
+        <div class="section-head">
+          <div><h2 id="units-title">Programación por unidad</h2><p>Secuencia de siete etapas por bus, incluido el traspaso de periféricos previo al montaje.</p></div>
+          <span class="badge">16 unidades</span>
+        </div>
+        <div class="toolbar">
+          <label class="sr-only" for="unit-search">Buscar unidad</label>
+          <input class="search" id="unit-search" type="search" placeholder="Buscar interno, PPU o marca…">
+          <span class="toolbar-spacer"></span>
+          <button class="tool" data-action="clear-search">Limpiar búsqueda</button>
+        </div>
+        <div class="mobile-tip">Desliza horizontalmente para recorrer el calendario.</div>
+        <div class="board-scroll"><div class="board-inner" id="unit-gantt"></div></div>
+      </section>
+
+      <section class="panel" id="detail" aria-labelledby="detail-title">
+        <div class="section-head">
+          <div><h2 id="detail-title">Hitos de control</h2><p>Referencias de aceptación que permiten seguir el avance de cada unidad hasta su entrega.</p></div>
+          <span class="badge">10 referencias de control</span>
+        </div>
+        <div class="detail">
+          <div class="cards single">
+            <article class="card">
+              <h3>Hitos de control por unidad</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Hito</th><th>Definición</th><th class="center">Día</th></tr></thead>
+                  <tbody>
+                    <tr><td><b>H1</b></td><td>OT abierta</td><td class="center">1</td></tr>
+                    <tr><td><b>H2</b></td><td>Reinspección cerrada</td><td class="center">4</td></tr>
+                    <tr><td><b>H3</b></td><td>Confirmación técnica</td><td class="center">5</td></tr>
+                    <tr><td><b>H4</b></td><td>Desmontaje y lavado</td><td class="center">8</td></tr>
+                    <tr><td><b>H5</b></td><td>Motores recepcionados y kit identificado</td><td class="center">10</td></tr>
+                    <tr><td><b>H6</b></td><td>Traspasos por lotes completados</td><td class="center">15</td></tr>
+                    <tr><td><b>H7</b></td><td>Montaje por lotes</td><td class="center">14–22</td></tr>
+                    <tr><td><b>H8</b></td><td>Pruebas y entregas escalonadas</td><td class="center">16–25</td></tr>
+                    <tr><td><b>H9</b></td><td>Entrega a operación</td><td class="center">25</td></tr>
+                    <tr><td><b>QW</b></td><td>Reparación menor Scania cerrada</td><td class="center">1–5</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="explanation" aria-labelledby="explanation-title">
+      <header class="explanation-head">
+        <div>
+          <div class="eyebrow">Explicación del programa</div>
+          <h2 id="explanation-title">Cómo se distribuyen 16 unidades dentro de una meta de un mes</h2>
+          <p>La planificación considera 25 días hábiles para combinar diez intervenciones mayores con seis reparaciones menores Scania tratadas como quick wins. La recepción en el día 10 adelanta la liberación de lotes y evita concentrar montaje, pruebas y entregas al final.</p>
+        </div>
+        <div class="explanation-date">Meta de recuperación · 1 mes<b id="explanation-range">3 ago 2026 – 4 sep 2026</b></div>
+      </header>
+      <div class="explanation-body">
+        <div class="explanation-grid">
+          <article class="explanation-card">
+            <span class="num">01</span>
+            <h3>Alcance técnico</h3>
+            <p>El programa comprende diez intervenciones mayores —seis Mercedes-Benz OM 936 y cuatro Scania DC 09— más seis Scania con reparaciones menores. Las 16 unidades se intervienen en dependencias de Metropol.</p>
+          </article>
+          <article class="explanation-card">
+            <span class="num">02</span>
+            <h3>Trabajo en paralelo</h3>
+            <p>Mientras los diez motores se trasladan, el desmontaje se ejecuta en una secuencia compactada y avanzan las seis reparaciones menores. Los quick wins se priorizan durante la primera semana.</p>
+          </article>
+          <article class="explanation-card">
+            <span class="num">03</span>
+            <h3>Recepción y traspaso</h3>
+            <p>La recepción de los diez motores en bodega está programada para el día 10. El traspaso y la verificación de periféricos se ejecutan durante los días 11 al 15, con liberaciones escalonadas que permiten iniciar el montaje desde el día 13.</p>
+          </article>
+          <article class="explanation-card">
+            <span class="num">04</span>
+            <h3>Secuencia de intervención</h3>
+            <p>Las diez intervenciones mayores recorren siete etapas, incorporando el traspaso de periféricos como una fase visible. Las seis reparaciones menores mantienen una ruta abreviada de diagnóstico, corrección, verificación y liberación.</p>
+          </article>
+          <article class="explanation-card">
+            <span class="num">05</span>
+            <h3>Meta de un mes</h3>
+            <p>La ventana de 25 días hábiles equivale a cinco semanas. Las entregas se distribuyen en cinco olas de dos unidades, programadas para los días 16, 18, 21, 23 y 25.</p>
+          </article>
+          <article class="explanation-card">
+            <span class="num">06</span>
+            <h3>Control y evidencia</h3>
+            <p>Las intervenciones mayores conservan nueve hitos de control. Los quick wins se gestionan con un cierre simplificado de reparación y verificación, manteniendo evidencia técnica suficiente para su liberación.</p>
+          </article>
+        </div>
+        <p class="source-note">Síntesis basada en “Programa de recuperación de flota Metropol” y actualizada con las seis reparaciones menores Scania informadas como quick wins.</p>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span class="footer-brand"><svg class="footer-logo" viewBox="0 0 1387 214" role="img" aria-label="BAUFER"><use href="#baufer-logo"></use></svg><span>Programa de recuperación de flota Metropol</span></span>
+      <span>Plan de ejecución y seguimiento · Metropol</span>
+    </footer>
+  </div>
+  <dialog class="date-dialog" id="date-dialog" aria-labelledby="date-dialog-title">
+    <form class="date-modal" id="date-form">
+      <header class="date-modal-head">
+        <div>
+          <h2 id="date-dialog-title">Cambiar fechas del programa</h2>
+          <p>Elige una nueva fecha inicial. Las tareas conservan su orden y se recalculan sobre 25 días hábiles.</p>
+        </div>
+        <button class="dialog-close" type="button" data-action="close-dates" aria-label="Cerrar">×</button>
+      </header>
+      <div class="date-modal-body">
+        <label class="date-field" for="schedule-start">
+          <span>Fecha de inicio</span>
+          <input type="date" id="schedule-start" required>
+        </label>
+        <div class="date-preview" aria-live="polite">
+          <div class="preview-item"><span>Recepción en bodega</span><strong id="preview-arrival">14 ago 2026</strong></div>
+          <div class="preview-item"><span>Entrega programada</span><strong id="preview-end">4 sep 2026</strong></div>
+        </div>
+      </div>
+      <footer class="date-modal-actions">
+        <button class="tool" type="button" data-action="close-dates">Cancelar</button>
+        <button class="tool primary" type="submit">Aplicar fechas</button>
+      </footer>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script id="app-script">
+    const SCHEDULE_REVISION="2026-07-27-day10-r1";
+    const STORAGE_KEY="metropol-gantt:day10-r1";
+    const BASE = {
+      version:7,revision:SCHEDULE_REVISION,inicio:"2026-08-03",dias:25,llegada:10,
+      carriles:[
+        {id:"imp",nom:"IMPORTACIÓN Y ABASTECIMIENTO",col:"#075ccb",resp:"Abastecimiento",abierto:false,nota:"",act:[
+          {n:"Tránsito aéreo de los 10 motores",a:1,b:7,c:0},
+          {n:"Coordinación de recepción y clasificación",a:6,b:9,c:0},
+          {n:"Traslado e ingreso a bodega Metropol",a:8,b:10,c:0}
+        ],hito:{n:"10 motores recepcionados en bodega",d:10}},
+        {id:"dia",nom:"DIAGNÓSTICO",col:"#2563eb",resp:"Supervisor de taller",abierto:false,notaTitulo:"Etapa condicional",
+          nota:"La confirmación técnica del alcance se ejecuta solo si la reinspección identifica defectos adicionales. Sin nuevos hallazgos, la etapa no aplica y el programa continúa.",
+          act:[{n:"Reinspección por sistema",a:1,b:4,c:0},{n:"Confirmación técnica del alcance",a:3,b:5,c:1}],
+          hito:{n:"Alcance confirmado",d:5}},
+        {id:"qwk",nom:"QUICK WINS · REPARACIONES MENORES SCANIA",col:"#0f766e",resp:"Equipo de taller",abierto:false,notaTitulo:"Prioridad operativa",
+          nota:"Las seis unidades se priorizan durante la primera semana por su alcance acotado. Las barras individuales pueden ajustarse cuando se confirme la duración efectiva de cada intervención.",
+          act:[{n:"Diagnóstico, reparación menor y liberación · 6 Scania",a:1,b:5,c:0}],
+          hito:{n:"6 quick wins liberados",d:5}},
+        {id:"per",nom:"UBICACIÓN Y PREPARACIÓN DE PERIFÉRICOS",col:"#7c3aed",resp:"Abastecimiento",abierto:false,notaTitulo:"Etapa condicional",
+          nota:"Aplica cuando los componentes no acompañan al motor. Se recuperan principalmente cárter de aceite, ECU y ramales. Si no están disponibles, se habilita e inventaría un motor donante.",
+          act:[{n:"Ubicación de cárter, ECU y ramales faltantes",a:1,b:10,c:1}],
+          hito:{n:"Kit de periféricos preclasificado",d:10}},
+        {id:"des",nom:"DESMONTAJE Y LAVADO · SECUENCIA COMPACTADA",col:"#a45100",resp:"Equipo de taller",abierto:false,notaTitulo:"Secuencia compactada",
+          nota:"Las extracciones se compactan en cinco jornadas, con dos unidades programadas por día. El lavado y la liberación de los habitáculos se completan antes del día 8.",act:[
+          {n:"Extracción del motor · 2100 LDJW37",a:2,b:2,c:0},{n:"Extracción del motor · 2104 LDJW41",a:2,b:2,c:0},
+          {n:"Extracción del motor · 2105 LDJW42",a:3,b:3,c:0},{n:"Extracción del motor · 2106 LDJW43",a:3,b:3,c:0},
+          {n:"Extracción del motor · 2107 LDJW44",a:4,b:4,c:0},{n:"Extracción del motor · 2108 LDJW45",a:4,b:4,c:0},
+          {n:"Extracción del motor · 2056 LXDH98",a:5,b:5,c:0},{n:"Extracción del motor · 2057 LXDH99",a:5,b:5,c:0},
+          {n:"Extracción del motor · 2068 LXDJ20",a:6,b:6,c:0},{n:"Extracción del motor · 2077 LXDJ29",a:6,b:6,c:0},
+          {n:"Lavado y liberación de los habitáculos",a:3,b:8,c:0}
+        ],hito:{n:"10 habitáculos liberados",d:8}},
+        {id:"tra",nom:"TRASPASO DE PERIFÉRICOS · LIBERACIÓN ESCALONADA",col:"#b34708",resp:"Preparación de motores",abierto:false,notaTitulo:"Secuencia por lotes",
+          nota:"El traspaso ocupa una semana hábil. Los motores se liberan progresivamente para montaje a medida que cada lote completa su verificación.",
+          act:[
+            {n:"Lote 1 · 2100 LDJW37 / 2104 LDJW41",a:11,b:12,c:0},
+            {n:"Lote 2 · 2056 LXDH98 / 2057 LXDH99",a:11,b:13,c:0},
+            {n:"Lote 3 · 2106 LDJW43 / 2105 LDJW42",a:12,b:13,c:0},
+            {n:"Lote 4 · 2068 LXDJ20 / 2077 LXDJ29",a:13,b:15,c:0},
+            {n:"Lote 5 · 2107 LDJW44 / 2108 LDJW45",a:14,b:15,c:0}
+          ],
+          hito:{n:"10 traspasos completados",d:15}},
+        {id:"mon",nom:"MONTAJE Y PUESTA EN MARCHA",col:"#0369a1",resp:"Equipo de taller",abierto:false,nota:"",act:[
+          {n:"Montaje del motor · 2100 LDJW37",a:13,b:14,c:0},{n:"Montaje del motor · 2104 LDJW41",a:13,b:14,c:0},
+          {n:"Montaje del motor · 2106 LDJW43",a:14,b:15,c:0},{n:"Montaje del motor · 2105 LDJW42",a:14,b:15,c:0},
+          {n:"Montaje del motor · 2056 LXDH98",a:16,b:18,c:0},{n:"Montaje del motor · 2057 LXDH99",a:16,b:18,c:0},
+          {n:"Montaje del motor · 2107 LDJW44",a:18,b:19,c:0},{n:"Montaje del motor · 2108 LDJW45",a:18,b:19,c:0},
+          {n:"Montaje del motor · 2068 LXDJ20",a:20,b:22,c:0},{n:"Montaje del motor · 2077 LXDJ29",a:20,b:22,c:0}
+        ],hito:{n:"10 motores montados",d:22}},
+        {id:"cal",nom:"CALIDAD Y ENTREGA",col:"#047857",resp:"Calidad",abierto:false,nota:"",act:[
+          {n:"Prueba estática y escaneo por lotes",a:15,b:20,c:0},{n:"Prueba dinámica y ajustes",a:16,b:23,c:0},
+          {n:"Reapriete y verificación de niveles",a:18,b:24,c:0},{n:"Entrega escalonada a operación",a:16,b:25,c:0}
+        ],hito:{n:"10 buses entregados",d:25}}
+      ],
+      etapas:[
+        {k:"rein",n:"Reinspección",col:"#2563eb",c:0,f:0},{k:"peri",n:"Ubicación de periféricos",col:"#7c3aed",c:1,f:1},
+        {k:"extr",n:"Extracción del motor",col:"#a45100",c:0,f:2},{k:"lava",n:"Lavado del habitáculo",col:"#b45309",c:0,f:2},
+        {k:"tras",n:"Traspaso de periféricos",col:"#b34708",c:0,f:1},
+        {k:"mont",n:"Montaje y puesta en marcha",col:"#0369a1",c:0,f:2},{k:"entr",n:"Pruebas y entrega",col:"#047857",c:0,f:2},
+        {k:"quick",n:"Reparación menor · quick win",col:"#0f766e",c:0,f:1}
+      ],
+      buses:[
+        {int:"2100",ppu:"LDJW37",marca:"Mercedes",rein:[1,4],peri:[1,10],extr:[2,2],lava:[3,3],tras:[11,12],mont:[13,14],entr:[15,16]},
+        {int:"2106",ppu:"LDJW43",marca:"Mercedes",rein:[1,4],peri:[1,10],extr:[3,3],lava:[4,4],tras:[12,13],mont:[14,15],entr:[16,18]},
+        {int:"2107",ppu:"LDJW44",marca:"Mercedes",rein:[1,4],peri:[1,10],extr:[4,4],lava:[5,5],tras:[14,15],mont:[18,19],entr:[20,23]},
+        {int:"2104",ppu:"LDJW41",marca:"Mercedes",rein:[1,4],peri:[1,10],extr:[2,2],lava:[3,3],tras:[11,12],mont:[13,14],entr:[15,16]},
+        {int:"2105",ppu:"LDJW42",marca:"Mercedes",rein:[1,4],peri:[1,10],extr:[3,3],lava:[4,4],tras:[12,13],mont:[14,15],entr:[16,18]},
+        {int:"2108",ppu:"LDJW45",marca:"Mercedes",rein:[1,4],peri:[1,10],extr:[4,4],lava:[5,5],tras:[14,15],mont:[18,19],entr:[20,23]},
+        {int:"2056",ppu:"LXDH98",marca:"Scania",rein:[1,4],peri:[1,10],extr:[5,5],lava:[6,6],tras:[11,13],mont:[16,18],entr:[19,21]},
+        {int:"2068",ppu:"LXDJ20",marca:"Scania",rein:[1,4],peri:[1,10],extr:[6,6],lava:[7,7],tras:[13,15],mont:[20,22],entr:[23,25]},
+        {int:"2057",ppu:"LXDH99",marca:"Scania",rein:[1,4],peri:[1,10],extr:[5,5],lava:[6,6],tras:[11,13],mont:[16,18],entr:[19,21]},
+        {int:"2077",ppu:"LXDJ29",marca:"Scania",rein:[1,4],peri:[1,10],extr:[6,6],lava:[7,7],tras:[13,15],mont:[20,22],entr:[23,25]},
+        {int:"2051",ppu:"LXDH93",marca:"Scania",tipo:"quick",intervencion:"Suspensión",quick:[1,2]},
+        {int:"2076",ppu:"LXDJ28",marca:"Scania",tipo:"quick",intervencion:"Frenos y dirección",quick:[1,3]},
+        {int:"2050",ppu:"LXDH92",marca:"Scania",tipo:"quick",intervencion:"Postratamiento",quick:[1,2]},
+        {int:"2058",ppu:"LXDJ10",marca:"Scania",tipo:"quick",intervencion:"Postratamiento",quick:[2,3]},
+        {int:"2052",ppu:"LXDH94",marca:"Scania",tipo:"quick",intervencion:"Postratamiento",quick:[3,4]},
+        {int:"2070",ppu:"LXDJ22",marca:"Scania",tipo:"quick",intervencion:"Culatas",quick:[1,5]}
+      ]
+    };
+    let DATES=[],WEEKS=[];
+    const DAY_LABELS=["do","lu","ma","mi","ju","vi","sá"];
+    const MONTH_LABELS=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+    const MONTH_NAMES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    const toDate=value=>new Date(`${value}T12:00:00`);
+    const toIso=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    const nextBusinessDay=value=>{
+      const date=toDate(value);
+      while(date.getDay()===0||date.getDay()===6)date.setDate(date.getDate()+1);
+      return toIso(date);
+    };
+    const makeCalendar=(start,total)=>{
+      const dates=[],cursor=toDate(nextBusinessDay(start));
+      while(dates.length<total){
+        const weekDay=cursor.getDay();
+        if(weekDay!==0&&weekDay!==6)dates.push({
+          n:dates.length+1,d:DAY_LABELS[weekDay],num:cursor.getDate(),m:MONTH_LABELS[cursor.getMonth()],
+          month:cursor.getMonth(),year:cursor.getFullYear(),iso:toIso(cursor)
+        });
+        cursor.setDate(cursor.getDate()+1);
+      }
+      return dates;
+    };
+    const makeWeeks=dates=>{
+      const groups=[];
+      dates.forEach(date=>{
+        if(!groups.length||date.d==="lu")groups.push([]);
+        groups[groups.length-1].push(date);
+      });
+      return groups.map((group,index)=>{
+        const first=group[0],last=group[group.length-1],monthText=first.month===last.month?last.m.toUpperCase():`${first.m.toUpperCase()}–${last.m.toUpperCase()}`;
+        return {days:group.length,text:`SEMANA ${index+1} · ${first.num}–${last.num} ${monthText}`};
+      });
+    };
+    const clone=value=>JSON.parse(JSON.stringify(value));
+    const validState=value=>value&&value.version===7&&value.revision===SCHEDULE_REVISION&&value.dias===25&&Number.isInteger(value.llegada)&&value.llegada>=1&&value.llegada<=value.dias&&Array.isArray(value.carriles)&&value.carriles.length===8&&Array.isArray(value.buses)&&value.buses.length===16;
+    const validEnvelope=value=>value&&value.schemaVersion===7&&value.scheduleRevision===SCHEDULE_REVISION&&validState(value.state);
+    let sharedState=null;
+    try{const node=document.getElementById("shared-state");if(node)sharedState=JSON.parse(node.textContent)}catch(_){}
+    let state=validState(sharedState)?clone(sharedState):clone(BASE);
+    if(!sharedState){
+      try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(validEnvelope(saved))state=clone(saved.state)}catch(_){}
+    }
+    state.carriles.forEach((lane,index)=>lane.abierto=BASE.carriles[index].abierto);
+    let undoStack=[],redoStack=[],drag=null,dragBefore=null,toastTimer=null;
+
+    const syncCalendar=()=>{
+      state.inicio=nextBusinessDay(state.inicio||BASE.inicio);
+      DATES=makeCalendar(state.inicio,state.dias);
+      WEEKS=makeWeeks(DATES);
+    };
+    const fmt=day=>{const f=DATES[Math.max(0,Math.min(DATES.length-1,day-1))];return `${f.num} ${f.m}`};
+    const fmtYear=day=>{const f=DATES[Math.max(0,Math.min(DATES.length-1,day-1))];return `${f.num} ${f.m} ${f.year}`};
+    const longRange=()=>{
+      const first=DATES[0],last=DATES[DATES.length-1];
+      if(first.month===last.month&&first.year===last.year)return `${first.num}–${last.num} de ${MONTH_NAMES[last.month]} de ${last.year}`;
+      return `${first.num} ${first.m} ${first.year} – ${last.num} ${last.m} ${last.year}`;
+    };
+    const compactRange=()=>{
+      const first=DATES[0],last=DATES[DATES.length-1];
+      return first.month===last.month?`${first.num}–${last.num} ${last.m}`:`${first.num} ${first.m} – ${last.num} ${last.m}`;
+    };
+    const updateCalendarLabels=()=>{
+      const first=DATES[0],last=DATES[DATES.length-1];
+      document.getElementById("kpi-arrival").textContent=fmt(state.llegada);
+      document.getElementById("kpi-end").textContent=fmt(state.dias);
+      document.getElementById("program-range").textContent=first.month===last.month?`${first.num}–${last.num} de ${MONTH_NAMES[last.month]}`:`${first.num} ${first.m} – ${last.num} ${last.m}`;
+      document.getElementById("program-year").textContent=`${state.dias} días hábiles · ${last.year}`;
+      const toolbarRange=document.getElementById("toolbar-range");if(toolbarRange)toolbarRange.textContent=compactRange();
+      document.getElementById("explanation-range").textContent=longRange();
+    };
+    const pos=(a,b)=>({left:(a-1)/state.dias*100,width:(b-a+1)/state.dias*100});
+    const currentDay=()=>{
+      const now=new Date(),iso=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+      const match=DATES.find(f=>f.iso===iso);return match?match.n:0;
+    };
+    const markers=()=>{
+      const today=currentDay();
+      return `<span class="convergence-line" style="left:${(state.llegada-1)/state.dias*100}%"></span>${today?`<span class="today-line" style="left:${(today-.5)/state.dias*100}%"></span>`:""}<span class="grid-lines" style="--day-width:${100/state.dias}%"></span>`;
+    };
+    const header=()=>`
+      <div class="timeline-head">
+        <div class="timeline-label">Actividad / responsable</div>
+        <div class="timeline-grid">
+          <div class="weeks">${WEEKS.map(w=>`<div class="week" style="flex:${w.days}">${w.text}</div>`).join("")}</div>
+          <div class="phase-band">
+            <span class="phase-block prep" style="flex:10">Preparación · D1–D10</span>
+            <span class="phase-block exec" style="flex:11">Ejecución escalonada · D11–D21</span>
+            <span class="phase-block close" style="flex:4">Cierre · D22–D25</span>
+          </div>
+          <div class="days">${DATES.map(f=>`<div class="day${f.n===currentDay()?" today":""}">${f.d} ${f.num}</div>`).join("")}</div>
+          <div class="convergence-band"><span class="convergence-label" style="left:${(state.llegada-.5)/state.dias*100}%;transform:translateX(-50%)">DÍA ${state.llegada} · RECEPCIÓN EN BODEGA</span></div>
+        </div>
+      </div>`;
+    const barHtml=(kind,a,b,color,data,conditional=false,summary=false)=>{
+      const p=pos(a,b),days=b-a+1,dayRange=a===b?`D${a}`:`D${a}–D${b}`,text=`${dayRange} · ${days} ${days===1?"día":"días"}`,dateText=`${fmt(a)}–${fmt(b)}`;
+      const bg=conditional?`repeating-linear-gradient(115deg,${color}e6 0 7px,${color}77 7px 14px)`:summary?color:`${color}dd`;
+      return `<span class="bar${conditional?" conditional":""}${summary?" summary":""}" data-kind="${kind}" ${data} aria-label="${text}" title="${summary?"Arrastra para mover el frente completo · ":""}${dateText} · ${text}" style="left:${p.left}%;width:${p.width}%;background:${bg}">
+        ${summary?`<span class="summary-data">${text}</span>`:`<span class="handle left"></span><span class="activity-data">${dayRange}</span><span class="handle right"></span>`}
+      </span>`;
+    };
+    function renderFronts(){
+      let html=header();
+      state.carriles.forEach((lane,ci)=>{
+        const start=Math.min(...lane.act.map(a=>a.a)),end=Math.max(...lane.act.map(a=>a.b)),milestone=(lane.hito.d-.5)/state.dias*100;
+        html+=`<article class="lane">
+          <div class="lane-head">
+            <button class="lane-button" data-lane="${ci}" aria-expanded="${lane.abierto}">
+              <span class="lane-dot" style="background:${lane.col}"></span><span class="lane-copy"><strong>${lane.nom}</strong><small>${lane.resp}</small></span><span class="chev${lane.abierto?" open":""}">›</span>
+            </button>
+            <div class="track">${markers()}${barHtml("summary",start,end,lane.col,`data-ci="${ci}"`,false,true)}
+              <span class="milestone" data-milestone="${ci}" style="left:${milestone}%" aria-label="${lane.hito.n}, día ${lane.hito.d}"></span>
+              <span class="milestone-label${milestone>66?" flip":""}" style="left:${milestone}%">${lane.hito.n} · día ${lane.hito.d}</span>
+            </div>
+          </div>`;
+        if(lane.abierto){
+          if(lane.nota)html+=`<div class="note"><strong>${lane.notaTitulo||"Nota operativa"}</strong>${lane.nota}</div>`;
+          lane.act.forEach((act,ai)=>{
+            html+=`<div class="row"><div class="row-label">${act.n}</div><div class="row-track">${markers()}${barHtml("activity",act.a,act.b,lane.col,`data-ci="${ci}" data-ai="${ai}"`,!!act.c)}</div></div>`;
+          });
+        }
+        html+="</article>";
+      });
+      document.getElementById("front-gantt").innerHTML=html;
+    }
+    function renderUnits(){
+      const query=document.getElementById("unit-search").value.trim().toLowerCase();
+      const buses=state.buses.filter(b=>`${b.int} ${b.ppu} ${b.marca} ${b.intervencion||""}`.toLowerCase().includes(query));
+      let html=header();
+      if(!buses.length){document.getElementById("unit-gantt").innerHTML=html+'<div class="empty">No hay unidades que coincidan con la búsqueda.</div>';return}
+      buses.forEach(bus=>{
+        const bi=state.buses.indexOf(bus);
+        html+=`<div class="lane"><div class="lane-head"><div class="lane-button static indent"><span class="lane-copy"><strong>${bus.int} · ${bus.ppu}</strong><small><span class="brand-pill ${bus.marca==="Mercedes"?"mercedes":"scania"}">${bus.marca}</span>${bus.intervencion?`<span class="quick-scope">${bus.intervencion}</span>`:""}</small></span></div><div class="track" style="height:58px">${markers()}`;
+        const busStages=state.etapas.filter(stage=>bus.tipo==="quick"?stage.k==="quick":stage.k!=="quick");
+        busStages.forEach(stage=>{
+          const range=bus[stage.k],p=pos(range[0],range[1]),bg=stage.c?`repeating-linear-gradient(115deg,${stage.col}e6 0 6px,${stage.col}66 6px 12px)`:stage.col;
+          const segmentText=range[0]===range[1]?`D${range[0]}`:`D${range[0]}–${range[1]}`;
+          html+=`<span class="bar segment${stage.c?" conditional":""}" data-kind="unit" data-bi="${bi}" data-stage="${stage.k}" title="${stage.n} · ${fmt(range[0])}–${fmt(range[1])}" style="left:${p.left}%;width:${p.width}%;top:${[23,50,77][stage.f]}%;background:${bg}"><span class="handle left"></span><span class="segment-data">${segmentText}</span><span class="handle right"></span></span>`;
+        });
+        html+="</div></div></div>";
+      });
+      html+=`<div class="legend">${state.etapas.map(stage=>`<span><i style="background:${stage.c?`repeating-linear-gradient(115deg,${stage.col}e6 0 5px,${stage.col}66 5px 10px)`:stage.col}"></i>${stage.n}${stage.c?" <em>(condicional)</em>":""}</span>`).join("")}</div>`;
+      document.getElementById("unit-gantt").innerHTML=html;
+    }
+    function render(){syncCalendar();updateCalendarLabels();renderFronts();renderUnits();updateHistoryButtons()}
+    const persistentState=()=>{
+      const saved=clone(state);
+      saved.carriles.forEach((lane,index)=>lane.abierto=BASE.carriles[index].abierto);
+      return saved;
+    };
+    function persist(message="Cambios guardados"){
+      localStorage.setItem(STORAGE_KEY,JSON.stringify({schemaVersion:7,scheduleRevision:SCHEDULE_REVISION,savedAt:new Date().toISOString(),state:persistentState()}));
+      document.getElementById("save-state").textContent="Ajuste aplicado a esta vista";
+      showToast(message);
+    }
+    function showToast(message){
+      const toast=document.getElementById("toast");toast.textContent=message;toast.classList.add("show");
+      clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2200);
+    }
+    function pushHistory(before){
+      if(JSON.stringify(before)===JSON.stringify(state))return;
+      undoStack.push(before);if(undoStack.length>40)undoStack.shift();redoStack=[];updateHistoryButtons();
+    }
+    function updateHistoryButtons(){
+      const undoButton=document.getElementById("undo"),redoButton=document.getElementById("redo");
+      if(undoButton)undoButton.disabled=!undoStack.length;if(redoButton)redoButton.disabled=!redoStack.length;
+    }
+    function mutate(fn,message){
+      const before=clone(state);fn();pushHistory(before);render();persist(message);
+    }
+    function undo(){
+      if(!undoStack.length)return;redoStack.push(clone(state));state=undoStack.pop();render();persist("Cambio deshecho");
+    }
+    function redo(){
+      if(!redoStack.length)return;undoStack.push(clone(state));state=redoStack.pop();render();persist("Cambio rehecho");
+    }
+    function exportState(){
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+      link.download="programa_metropol_estado_v7.json";link.click();URL.revokeObjectURL(link.href);showToast("Estado exportado");
+    }
+    function updateDatePreview(){
+      const value=document.getElementById("schedule-start").value;
+      if(!value)return;
+      const preview=makeCalendar(value,state.dias),arrival=preview[state.llegada-1],end=preview[preview.length-1];
+      document.getElementById("preview-arrival").textContent=`${arrival.num} ${arrival.m} ${arrival.year}`;
+      document.getElementById("preview-end").textContent=`${end.num} ${end.m} ${end.year}`;
+    }
+    function openDateEditor(){
+      const input=document.getElementById("schedule-start");
+      input.value=state.inicio;updateDatePreview();
+      document.getElementById("date-dialog").showModal();
+    }
+    function shiftProgram(weeks){
+      const date=toDate(state.inicio);date.setDate(date.getDate()+weeks*7);
+      mutate(()=>{state.inicio=nextBusinessDay(toIso(date))},weeks>0?"Programa movido una semana adelante":"Programa movido una semana atrás");
+    }
+    function standaloneHtml(){
+      const dialog=document.getElementById("date-dialog");if(dialog.open)dialog.close();
+      const appScript=document.getElementById("app-script");
+      let shared=document.getElementById("shared-state"),created=false,previous="";
+      if(!shared){
+        shared=document.createElement("script");shared.id="shared-state";shared.type="application/json";
+        appScript.parentNode.insertBefore(shared,appScript);created=true;
+      }else previous=shared.textContent;
+      shared.textContent=JSON.stringify(persistentState()).replace(/</g,"\\u003c");
+      const file=`<!doctype html>\n${document.documentElement.outerHTML}`;
+      if(created)shared.remove();else shared.textContent=previous;
+      return file;
+    }
+    function downloadBlob(blob,name,message){
+      const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=name;link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);showToast(message);
+    }
+    function standaloneName(){
+      return `Programa_Metropol_${state.inicio}_a_${DATES[DATES.length-1].iso}.html`;
+    }
+    function downloadCopy(){
+      downloadBlob(new Blob([standaloneHtml()],{type:"text/html;charset=utf-8"}),standaloneName(),"HTML autónomo descargado");
+    }
+    const le16=value=>new Uint8Array([value&255,(value>>>8)&255]);
+    const le32=value=>new Uint8Array([value&255,(value>>>8)&255,(value>>>16)&255,(value>>>24)&255]);
+    const joinBytes=(...parts)=>{
+      const total=parts.reduce((sum,part)=>sum+part.length,0),result=new Uint8Array(total);
+      let offset=0;parts.forEach(part=>{result.set(part,offset);offset+=part.length});return result;
+    };
+    const CRC_TABLE=(()=>{
+      const table=new Uint32Array(256);
+      for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;table[n]=c>>>0}
+      return table;
+    })();
+    const crc32=bytes=>{
+      let crc=0xffffffff;
+      for(const byte of bytes)crc=(crc>>>8)^CRC_TABLE[(crc^byte)&255];
+      return (crc^0xffffffff)>>>0;
+    };
+    function zipSingleFile(fileName,content){
+      const encoder=new TextEncoder(),name=encoder.encode(fileName),data=encoder.encode(content),crc=crc32(data),now=new Date();
+      const year=Math.max(1980,Math.min(2107,now.getFullYear()));
+      const dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>>1);
+      const dosDate=((year-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+      const localHeader=joinBytes(
+        le32(0x04034b50),le16(20),le16(0x0800),le16(0),le16(dosTime),le16(dosDate),
+        le32(crc),le32(data.length),le32(data.length),le16(name.length),le16(0),name
+      );
+      const local=joinBytes(localHeader,data);
+      const central=joinBytes(
+        le32(0x02014b50),le16(20),le16(20),le16(0x0800),le16(0),le16(dosTime),le16(dosDate),
+        le32(crc),le32(data.length),le32(data.length),le16(name.length),le16(0),le16(0),
+        le16(0),le16(0),le32(0),le32(0),name
+      );
+      const end=joinBytes(
+        le32(0x06054b50),le16(0),le16(0),le16(1),le16(1),le32(central.length),le32(local.length),le16(0)
+      );
+      return new Blob([local,central,end],{type:"application/zip"});
+    }
+    function downloadPackage(){
+      const htmlName=standaloneName(),zipName=htmlName.replace(/\\.html$/,".zip");
+      downloadBlob(zipSingleFile(htmlName,standaloneHtml()),zipName,"Paquete ZIP listo para correo");
+    }
+    function importState(file){
+      if(!file)return;const reader=new FileReader();
+      reader.onload=()=>{
+        try{const parsed=JSON.parse(reader.result),next=validState(parsed)?parsed:(validEnvelope(parsed)?parsed.state:null);if(!next)throw new Error();const before=clone(state);state=clone(next);state.carriles.forEach((lane,index)=>lane.abierto=BASE.carriles[index].abierto);pushHistory(before);render();persist("Estado importado")}
+        catch(_){showToast("El archivo no corresponde a este programa")}
+      };
+      reader.readAsText(file);
+    }
+    function objectFor(d){
+      if(d.kind==="unit"){const range=state.buses[d.bi][d.stage];return{get a(){return range[0]},set a(v){range[0]=v},get b(){return range[1]},set b(v){range[1]=v}}}
+      const act=state.carriles[d.ci].act[d.ai];return{get a(){return act.a},set a(v){act.a=v},get b(){return act.b},set b(v){act.b=v}}
+    }
+    document.addEventListener("pointerdown",event=>{
+      const milestone=event.target.closest(".milestone");
+      if(milestone){dragBefore=clone(state);drag={kind:"milestone",ci:+milestone.dataset.milestone,track:milestone.parentElement};event.preventDefault();return}
+      const bar=event.target.closest(".bar[data-kind]");
+      if(!bar)return;
+      if(bar.dataset.kind==="summary"){
+        const ci=+bar.dataset.ci,lane=state.carriles[ci],ranges=lane.act.map(act=>({a:act.a,b:act.b})),hito=lane.hito.d;
+        const stageMap={dia:["rein"],qwk:["quick"],per:["peri"],des:["extr","lava"],tra:["tras"],mon:["mont"],cal:["entr"]};
+        const busRanges=[];
+        state.buses.forEach((bus,bi)=>(stageMap[lane.id]||[]).forEach(stage=>{if(Array.isArray(bus[stage]))busRanges.push({bi,stage,a:bus[stage][0],b:bus[stage][1]})}));
+        const a=Math.min(hito,...ranges.map(range=>range.a),...busRanges.map(range=>range.a));
+        const b=Math.max(hito,...ranges.map(range=>range.b),...busRanges.map(range=>range.b)),track=bar.parentElement;
+        dragBefore=clone(state);drag={kind:"summary",ci,track,x:event.clientX,width:track.getBoundingClientRect().width,a,b,ranges,busRanges,hito,delta:0};
+        event.preventDefault();return;
+      }
+      const handle=event.target.closest(".handle"),mode=handle?(handle.classList.contains("left")?"left":"right"):"move",track=bar.parentElement;
+      dragBefore=clone(state);drag={kind:bar.dataset.kind,ci:+bar.dataset.ci,ai:+bar.dataset.ai,bi:+bar.dataset.bi,stage:bar.dataset.stage,mode,track,x:event.clientX,width:track.getBoundingClientRect().width};
+      const obj=objectFor(drag);drag.a=obj.a;drag.b=obj.b;event.preventDefault();
+    });
+    document.addEventListener("pointermove",event=>{
+      if(!drag)return;
+      if(drag.kind==="milestone"){
+        const rect=drag.track.getBoundingClientRect();let day=Math.round((event.clientX-rect.left)/rect.width*state.dias+.5);
+        day=Math.max(1,Math.min(state.dias,day));if(day!==state.carriles[drag.ci].hito.d){state.carriles[drag.ci].hito.d=day;if(state.carriles[drag.ci].id==="imp")state.llegada=day;renderFronts()}return;
+      }
+      if(drag.kind==="summary"){
+        const rawDelta=Math.round((event.clientX-drag.x)/drag.width*state.dias);
+        const delta=Math.max(1-drag.a,Math.min(state.dias-drag.b,rawDelta));
+        if(delta!==drag.delta){
+          const lane=state.carriles[drag.ci];
+          lane.act.forEach((act,index)=>{act.a=drag.ranges[index].a+delta;act.b=drag.ranges[index].b+delta});
+          drag.busRanges.forEach(range=>{state.buses[range.bi][range.stage]=[range.a+delta,range.b+delta]});
+          lane.hito.d=drag.hito+delta;if(lane.id==="imp")state.llegada=lane.hito.d;drag.delta=delta;renderFronts();
+        }
+        return;
+      }
+      const delta=Math.round((event.clientX-drag.x)/drag.width*state.dias),obj=objectFor(drag);let a=drag.a,b=drag.b;
+      if(drag.mode==="move"){a=drag.a+delta;b=drag.b+delta}else if(drag.mode==="left")a=Math.min(drag.a+delta,drag.b);else b=Math.max(drag.b+delta,drag.a);
+      a=Math.max(1,Math.min(state.dias,a));b=Math.max(a,Math.min(state.dias,b));
+      if(a!==obj.a||b!==obj.b){obj.a=a;obj.b=b;drag.kind==="unit"?renderUnits():renderFronts()}
+    });
+    document.addEventListener("pointerup",()=>{
+      if(!drag)return;pushHistory(dragBefore);persist("Ajuste aplicado a esta vista");drag=null;dragBefore=null;render();
+    });
+    document.addEventListener("click",event=>{
+      const tab=event.target.closest(".tab");
+      if(tab){
+        document.querySelectorAll(".tab").forEach(el=>{const active=el===tab;el.classList.toggle("active",active);el.setAttribute("aria-selected",active)});
+        document.querySelectorAll(".panel").forEach(el=>el.classList.toggle("active",el.id===tab.dataset.panel));return;
+      }
+      const laneButton=event.target.closest("[data-lane]");
+      if(laneButton){
+        const index=+laneButton.dataset.lane,next=!state.carriles[index].abierto;
+        state.carriles.forEach((lane,ci)=>lane.abierto=ci===index?next:false);
+        renderFronts();return;
+      }
+      const action=event.target.closest("[data-action]")?.dataset.action;
+      if(!action)return;
+      if(action==="expand")mutate(()=>state.carriles.forEach(l=>l.abierto=true),"Carriles expandidos");
+      if(action==="collapse")mutate(()=>state.carriles.forEach(l=>l.abierto=false),"Carriles contraídos");
+      if(action==="undo")undo();if(action==="redo")redo();
+      if(action==="reset")mutate(()=>state=clone(BASE),"Programación base restituida");
+      if(action==="edit-dates")openDateEditor();
+      if(action==="close-dates")document.getElementById("date-dialog").close();
+      if(action==="shift-back")shiftProgram(-1);
+      if(action==="shift-forward")shiftProgram(1);
+      if(action==="export")exportState();
+      if(action==="download-copy")downloadCopy();
+      if(action==="download-package")downloadPackage();
+      if(action==="import")document.getElementById("import-file").click();
+      if(action==="print")window.print();
+      if(action==="clear-search"){document.getElementById("unit-search").value="";renderUnits();document.getElementById("unit-search").focus()}
+    });
+    document.addEventListener("keydown",event=>{
+      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"){event.preventDefault();event.shiftKey?redo():undo()}
+      if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="y"){event.preventDefault();redo()}
+    });
+    document.getElementById("unit-search").addEventListener("input",renderUnits);
+    document.getElementById("schedule-start").addEventListener("input",updateDatePreview);
+    document.getElementById("date-form").addEventListener("submit",event=>{
+      event.preventDefault();
+      const input=document.getElementById("schedule-start");
+      if(!input.value||!input.checkValidity()){input.reportValidity();return}
+      const next=nextBusinessDay(input.value);
+      mutate(()=>{state.inicio=next},"Fechas del programa actualizadas");
+      document.getElementById("date-dialog").close();
+    });
+    document.getElementById("import-file")?.addEventListener("change",event=>{importState(event.target.files[0]);event.target.value=""});
+    document.getElementById("density")?.addEventListener("change",event=>{
+      document.querySelector(".workspace").classList.toggle("density-compact",event.target.value==="compact");
+    });
+    render();
+  </script>
 </body>
 </html>
